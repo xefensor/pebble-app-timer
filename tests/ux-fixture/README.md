@@ -21,6 +21,9 @@ checksum/preferred-content-size probe and never writes timer data.
 Modes 10 and 11 seed eight/single paused timers with identical 10-minute values
 for density and anchor comparisons. Mode 12 uses paused 24-hour values. These
 fixtures inject production data only; the candidate reads the actual OS size.
+Mode 13 seeds three ten-minute running timers at fixed 10%, 50%, and 80% elapsed
+and one at a stable halfway pause. Set the isolated emulator to 2026-12-11
+13:15 UTC before launching; the actual Timer owns the render and Wakeups.
 
 Build all variants from this directory after activating the Pebble SDK:
 

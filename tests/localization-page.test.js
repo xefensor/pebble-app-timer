@@ -52,8 +52,8 @@ for(const section of ['display','alarm'])test('late '+section+' poll target disc
 });
 test('unchanged delivery polls do not rewrite live status',async()=>{
  const storage={saved:{version:2,textSize:'follow',appearance:'follow',lastExplicit:'dark'},applied:true},ui=boot('en',storage);await ui.flush();
- assert.equal(ui.elements.theme.value,'follow');assert.equal(ui.elements['appearance-follow'].disabled,true);
- assert.equal(ui.elements['appearance-follow'].textContent,data.phone.follow+' — '+data.phone.dark);
+ assert.equal(ui.elements.theme.value,'follow');assert.equal(ui.elements['appearance-follow'].disabled,false);
+ assert.equal(ui.elements['appearance-follow'].textContent,data.phone.follow);
  const writes=ui.elements.status.textWrites;ui.tick();await ui.flush();assert.equal(ui.elements.status.textWrites,writes);
  ui.elements['text-size'].value='large';ui.elements['text-size'].onchange();ui.elements.save.onclick();await ui.flush();
  assert.equal(storage.saved.appearance,'follow','legacy follow remains persisted until an explicit appearance change');

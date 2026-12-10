@@ -23,7 +23,7 @@ static void verify_fill(uint32_t remaining, uint32_t total, TimerSandFill *fill)
      * over an unfilled row below it, including at fractional boundaries. */
     if(row+1<TIMER_SAND_ROWS) {
       if(fill->upper[row])assert(fill->upper[row+1]==timer_sand_width[row+1]);
-      if(fill->lower[row])assert(fill->lower[row+1]==timer_sand_width[TIMER_SAND_ROWS-2-row]);
+      if(fill->lower[row])assert(fill->lower[row+1]>=fill->lower[row]);
     }
   }
 }
@@ -109,6 +109,18 @@ int main(void) {
     assert(timer_sand_width[row]&1u);
     if(row)assert(timer_sand_width[row]<=timer_sand_width[row-1]);
   }
+  // Verify the lookup against its defining shape and every canonical pixel
+  // transfer, including small piles where a fully flat row was one pixel high.
+  for(unsigned level=0;level<sizeof(timer_sand_pile_area)/sizeof(timer_sand_pile_area[0]);++level){
+    unsigned area=0;
+    for(unsigned depth=0;depth<TIMER_SAND_ROWS;++depth)area+=timer_sand_pile_width(depth,level);
+    assert(area==timer_sand_pile_area[level]);
+    if(level)assert(area>timer_sand_pile_area[level-1]);
+  }
+  countdown(timer_sand_capacity());
+  TimerSandFill early;
+  verify_fill(540,600,&early);
+  assert(early.lower[30]>early.lower[29]&&early.lower[29]>early.lower[28]&&early.lower[28]>0);
   countdown(5);
   countdown(600);
   countdown(86400);

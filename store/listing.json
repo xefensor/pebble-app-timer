@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "Timer",
   "author": "Xef",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "uuid": "50e9ef12-a5ab-4369-a3b5-3447bfba5151",
   "type": "watchapp",
   "category": "Tools & Utilities",
@@ -16,7 +16,7 @@
   "source_url": "https://github.com/xefensor/pebble-app-timer",
   "support_url": "https://github.com/xefensor/pebble-app-timer/issues",
   "privacy_url": "https://github.com/xefensor/pebble-app-timer/blob/main/PRIVACY.md",
-  "publication_status": "published",
+  "publication_status": "preparation",
   "store_submission_allowed": false,
   "publication_rule_url": "https://developer.repebble.com/guides/appstore-publishing/preparing-a-submission/",
   "publication_rule_checked_on": "2026-11-14",
@@ -54,6 +54,5 @@
   "icon_tintable": true,
   "store_submission_scope": "This local tool never submits or publishes. The false flag grants no upload authority; publication.json records the completed, verified publication of these exact PBW bytes. Frozen release packages retain their original preparation metadata.",
   "publication_guidance_note": "Current guide specifies optional 720x320 banners and exact-size, unframed native screenshots. Watchface store icon uploads are separate from watchapp icon fields.",
-  "website_url": "https://xefensor.github.io/xoce/projects/timer/",
-  "publication_record_file": "publication.json"
+  "website_url": "https://xefensor.github.io/xoce/projects/timer/"
 }

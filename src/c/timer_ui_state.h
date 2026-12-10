@@ -6,7 +6,7 @@
 
 typedef enum {
   SCREEN_LIST, SCREEN_EDITOR, SCREEN_DETAIL, SCREEN_ALARM, SCREEN_OPTIONS,
-  SCREEN_CONFIRM
+  SCREEN_CONFIRM, SCREEN_APPEARANCE, SCREEN_COUNT
 } Screen;
 
 typedef struct {
@@ -15,7 +15,8 @@ typedef struct {
   unsigned menu, selected, edit_field, option, confirm_choice;
   const uint32_t *edit;
   bool editing_new, editing_ready;
-  bool dark, appearance_issue;
+  bool dark, appearance_issue, accent_save_failed;
+  uint8_t accent, accent_choice;
   /* Emery Small/Medium/Large resolved once from preferred_content_size(). */
   unsigned text_size;
   bool context_above;
@@ -44,7 +45,13 @@ static inline int timer_ui_option_top(const TimerUiView *view) {
 /* Native viewport membership includes partially visible rows during motion. */
 unsigned timer_ui_menu_for_slot(const TimerCollection *collection, unsigned slot);
 /* Ordinary destinations own real windows; alarm attention replaces that path. */
-unsigned timer_ui_window_path(Screen screen,Screen edit_return,Screen path[4]);
+unsigned timer_ui_window_path(Screen screen,Screen edit_return,Screen appearance_return,Screen path[4]);
+/* Accumulated elapsed can exceed 24h after editing the remaining time. */
+unsigned timer_ui_elapsed_pixels(uint32_t remaining, uint32_t duration, uint8_t width);
+/* A compact neighbour may show both state glyph and countdown, or just the
+ * clock when the visible circular chord becomes too narrow near an edge. */
+enum { TIMER_COMPACT_GLYPH=16, TIMER_COMPACT_GAP=6 };
+int timer_ui_compact_marker_left(int band_width,int clock_width);
 bool timer_ui_needs_tick(const TimerUiView *view);
 /* Transport state only appears in Options; critical issues appear everywhere. */
 bool timer_ui_chrome_changed(const TimerUiView *view, Screen previous_screen,

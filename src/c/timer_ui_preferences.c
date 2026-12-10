@@ -45,6 +45,7 @@ bool timer_ui_preferences_dark(const TimerUiPreferences *value) {
 }
 bool timer_ui_preferences_load(TimerUiPreferences *value) {
   *value=timer_ui_preferences_defaults(timer_appearance_load());
+  if(!timer_appearance_has_saved())value->appearance=TIMER_UI_FOLLOW;
   if(!persist_exists(UI_PREFERENCES_KEY))return true;
   uint8_t bytes[TIMER_UI_PREFERENCES_BYTES],status,flags;
   TimerUiPreferences stored;

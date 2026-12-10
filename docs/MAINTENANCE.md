@@ -11,6 +11,21 @@ Native state, verified banks, deadlines and Wakeups are authoritative. Preserve 
 
 Watch timer controls stay on the watch. The published phone page owns independent Text Size, Appearance and Alarm Sound choices, with saved/pending/applied status. The 34 px contrasting action rail spans every screen row; headers and footers stay inside 166 px. Current rendering uses actual PebbleOS Header, MenuCellTitle, MenuCellSubtitle and Footer profiles from the pinned shared UI candidate. Native LECO number fonts fit dominant values without rescaling. MenuLayer owns measured list, Options and confirmation motion; real Windows own navigation. Preserve the first-row y=50 anchor, identity restoration, all eight timers, complete warnings, safe Keep-first deletion, the stock editor feedback and bounded 144 ms physical-button feedback. App code retains all input, window, timer, alarm and resource lifetime ownership.
 
+Decorative motion advances only on its relative AppTimer callbacks. An
+implausible wall-clock interval counts as one frame, and redraws reuse the last
+sampled pose. Do not apply this motion clock to owner deadlines or Wakeups.
+
+A stable detail tick redraws the countdown, proportional elapsed track and
+hourglass on the detail canvas only. It still checks every timer for completion
+before repainting. Keep list viewport visibility in the list tick path; it is
+a repaint filter, never a condition for owner deadlines or alarms.
+
+On Round 2, compact unselected timer rows fit a state glyph and countdown as
+one unit. If the current safe chord cannot fit both, keep the countdown rather
+than squeezing it. The selected row still spells out state and saved duration.
+The detail track uses the owner's whole elapsed lifetime; the 24-hour editor
+limit applies to remaining time, not the total after edits.
+
 ## Source ownership
 
 src/c/main.c orchestrates SDK input, persistence and alarms; timer_model/collection own portable state; timer_ui/native_type/hourglass own rendering (legacy custom-font sources remain for historical tooling, excluded from production). src/pkjs and src/plugin own the phone bridge.
@@ -67,6 +82,19 @@ positive delivery revision before sending. A delayed receipt from before that
 boundary cannot mark the new delivery applied. If the new revision cannot be
 verified in phone storage, keep the choice pending and suppress old receipts.
 
+
+## Native Accent Color
+
+Appearance is available from the timer Options menu and the empty Timer list
+(bottom button). Up/Down previews a named colour, Select verifies the local save,
+and Back cancels. Default keeps Timer's own shipped palette and does not follow
+the firmware accent. The explicit choices use the native PebbleOS palette.
+
+The app-local integer key 2108 stores stable IDs 0–10. Default or a missing or
+unreadable record uses ID 0. No timer bank, alarm/Glance setting, phone appearance
+setting, wire format, or dependency version changes. Use high-contrast black or
+white text on an explicitly tinted timer selection. Alarm, failure, and paused
+amber treatments retain their semantic colours.
 
 ## Alarm sound preference
 

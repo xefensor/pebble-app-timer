@@ -6,6 +6,8 @@
 #define LIGHT 1
 #define DARK 2
 
+bool timer_appearance_has_saved(void) { return persist_exists(APPEARANCE_KEY); }
+
 bool timer_appearance_load(void) {
   return persist_exists(APPEARANCE_KEY) && persist_read_int(APPEARANCE_KEY)==DARK;
 }

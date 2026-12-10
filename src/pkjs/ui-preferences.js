@@ -11,7 +11,7 @@ function normalize(value){
   return {version:2,textSize:value.textSize,appearance:value.appearance,lastExplicit:value.lastExplicit};
 }
 function equal(a,b){return JSON.stringify(a)===JSON.stringify(b);}
-function defaults(theme){return {version:2,textSize:'follow',appearance:theme,lastExplicit:theme};}
+function defaults(theme){return {version:2,textSize:'follow',appearance:theme||'follow',lastExplicit:theme||'light'};}
 function put(bytes,at,value){for(var i=0;i<4;i++)bytes[at+i]=(value>>>(8*i))&255;}
 function u32(bytes,at){return (bytes[at]|bytes[at+1]<<8|bytes[at+2]<<16|bytes[at+3]<<24)>>>0;}
 function encode(settings,revision){
@@ -35,12 +35,12 @@ function create(options){
   function stop(){if(timer!==null)cancel(timer);timer=null;}
   function read(){
     var old=legacy.load(storage),raw=storage.getItem(KEY),record,stored=raw!==null&&raw!==undefined;
-    if(!stored)return {healthy:!!old,stored:false,record:{version:1,settings:defaults(old?old.theme:'light'),revision:1,applied:null,error:null,legacyTheme:old?old.theme:'light'}};
+    if(!stored)return {healthy:!!old,stored:false,record:{version:1,settings:defaults(old&&storage.getItem(legacy.key)!=null?old.theme:null),revision:1,applied:null,error:null,legacyTheme:old?old.theme:'light'}};
     try{record=JSON.parse(raw);}catch(error){record=null;}
     if(!record||record.version!==1||!normalize(record.settings)||!Number.isInteger(record.revision)||record.revision<1||record.revision>0xffffffff||
         ['light','dark'].indexOf(record.legacyTheme)<0||record.applied!==null&&!decode(record.applied)||
         record.error!==null&&typeof record.error!=='string')
-      return {healthy:false,stored:false,record:{version:1,settings:defaults(old?old.theme:'light'),revision:1,applied:null,error:null,legacyTheme:old?old.theme:'light'}};
+      return {healthy:false,stored:false,record:{version:1,settings:defaults(old&&storage.getItem(legacy.key)!=null?old.theme:null),revision:1,applied:null,error:null,legacyTheme:old?old.theme:'light'}};
     record.settings=normalize(record.settings);
     if(old&&old.theme!==record.legacyTheme){
       record.legacyTheme=old.theme;
