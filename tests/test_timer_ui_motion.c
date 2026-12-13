@@ -1,4 +1,6 @@
 #include "../src/c/timer_ui_motion.h"
+#include <pebble-xoce-ui/include/metrics.h>
+#include <pebble-xoce-ui/motion-clock.h>
 #include <assert.h>
 #include <stdio.h>
 
@@ -18,7 +20,26 @@ static void selection(TimerMotionRect from,TimerMotionRect to) {
   assert(last.x==to.x&&last.y==to.y&&last.w==to.w&&last.h==to.h);
 }
 
+static void clock_jumps(void) {
+  const uint32_t durations[] = {XOCE_UI_PRESS_RELEASE_MS, TIMER_FIELD_SLIDE_MS + TIMER_FIELD_SETTLE_MS,
+    TIMER_VALUE_TEXT_MS + TIMER_VALUE_SETTLE_MS, 300u};
+  for (unsigned i = 0; i < sizeof(durations) / sizeof(durations[0]); ++i) {
+    const uint32_t frame = i == 3 ? 30u : XOCE_UI_PRESS_FRAME_MS;
+    const uint32_t duration = durations[i];
+    XoceUiMotionClock clock = {.sampled = 7000000u};
+    assert(clock.elapsed == 0);
+    assert(xoce_ui_motion_advance(&clock, clock.sampled + frame + 5u, frame, duration) == frame + 5u);
+    assert(xoce_ui_motion_advance(&clock, clock.sampled + 3600000u, frame, duration) == 2u * frame + 5u);
+    assert(xoce_ui_motion_advance(&clock, clock.sampled - 3600000u, frame, duration) == 3u * frame + 5u);
+    assert(xoce_ui_motion_advance(&clock, clock.sampled, frame, duration) == 4u * frame + 5u);
+    for (unsigned callbacks = 0; callbacks < duration / frame + 1u; ++callbacks)
+      xoce_ui_motion_advance(&clock, clock.sampled + frame, frame, duration);
+    assert(clock.elapsed == duration);
+  }
+}
+
 int main(void) {
+  clock_jumps();
   const TimerMotionRect pairs[][2]={
     {{0,46,166,80},{0,134,166,80}},
     {{0,134,166,80},{0,46,166,80}},

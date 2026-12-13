@@ -1,4 +1,5 @@
 #include "timer_ui.h"
+#include "timer_accent.h"
 #include "localization.h"
 #include "timer_native_type.h"
 #include "timer_hourglass.h"
@@ -19,6 +20,38 @@ static GColor ui_bg(void) { return s_dark ? GColorBlack : GColorWhite; }
 static GColor ui_fg(void) { return s_dark ? GColorWhite : GColorBlack; }
 static GColor ui_muted(void) { return ui_fg(); }
 static GColor ui_line(void) { return s_dark ? GColorDarkGray : GColorLightGray; }
+
+/* PebbleOS 4.48.2 themes.c picker order. Default intentionally keeps the
+ * app's shipped palette and is not a request to read the firmware theme. */
+static GColor accent_color(uint8_t accent) {
+  switch(accent) {
+    case 1:return GColorSunsetOrange;
+    case 2:return GColorChromeYellow;
+    case 3:return GColorYellow;
+    case 4:return GColorGreen;
+    case 5:return GColorCyan;
+    case 6:return GColorVividCerulean;
+    case 7:return GColorBabyBlueEyes;
+    case 8:return GColorLavenderIndigo;
+    case 9:return GColorShockingPink;
+    case 10:return GColorBrilliantRose;
+    default:return BLUE;
+  }
+}
+static const char *accent_name(uint8_t accent) {
+  static const char *const names[TIMER_ACCENT_COUNT]={
+    "Default","Red","Orange","Yellow","Green","Cyan","Light Blue","Periwinkle","Purple","Magenta","Pink"
+  };
+  return app_text(names[accent<TIMER_ACCENT_COUNT?accent:0]);
+}
+
+static GColor selection_ink(GColor color) {
+  /* Convert Pebble's 2-bit sRGB channels to weighted linear luminance.
+   * The crossover maximizes contrast between black and white ink. */
+  static const unsigned linear[]={0,91,402,1000};
+  const unsigned luma=213*linear[(color.argb>>4)&3]+715*linear[(color.argb>>2)&3]+72*linear[color.argb&3];
+  return luma>=179000?GColorBlack:GColorWhite;
+}
 
 static void rect(GContext *ctx, GRect frame, GColor color) {
   graphics_context_set_fill_color(ctx, color);
@@ -137,8 +170,8 @@ static void duration_text(uint32_t seconds, char *buffer, size_t capacity,
 }
 
 #ifdef PBL_ROUND
-static XoceUiIcon s_rail_icons[SCREEN_CONFIRM+1][3];
-static GColor s_rail_background[SCREEN_CONFIRM+1];
+static XoceUiIcon s_rail_icons[SCREEN_COUNT][3];
+static GColor s_rail_background[SCREEN_COUNT];
 void timer_ui_draw_rail(GContext *ctx,const TimerUiView *view) {
   const GColor bg=s_rail_background[view->screen];
   xoce_ui_draw_action_bar(ctx,GRect(UI_WIDTH,0,ACTION_BAR_WIDTH,APP_SCREEN_H),s_rail_icons[view->screen],view->action_offset,bg,bg.argb==GColorWhite.argb?GColorBlack:GColorWhite);
@@ -235,6 +268,17 @@ static void glass_rect(GContext *ctx, int left, int top, int width, int height,
   gpath_draw_filled(ctx,&path);
 }
 
+static void glass_rail(GContext *ctx,int y,int center,int pivot,int scale,int angle) {
+  // Flat end rails with clipped corners, drawn as solid silhouettes so they
+  // stay legible through the pause and restart rotations.
+  const OutlinePoint rail[]={{-28,0},{28,0},{30,1},{30,3},{28,4},{-28,4},{-30,3},{-30,1}};
+  GPoint points[sizeof(rail)/sizeof(rail[0])];
+  for(unsigned i=0;i<sizeof(rail)/sizeof(rail[0]);++i)
+    points[i]=glass_point(rail[i].x,y+rail[i].y,center,pivot,scale,angle);
+  GPath path={.num_points=sizeof(rail)/sizeof(rail[0]),.points=points};
+  gpath_draw_filled(ctx,&path);
+}
+
 static void glass_sand(GContext *ctx, const uint8_t rows[TIMER_SAND_ROWS],
                         int top, int center, int pivot, int scale, int angle) {
   /* Fill the whole chamber silhouette at once. Stock GPath scan conversion
@@ -271,13 +315,16 @@ static void hourglass(GContext *ctx, uint32_t remaining, uint32_t total,
   glass_sand(ctx,fill.upper,4,center,pivot,scale,angle);
   glass_sand(ctx,fill.lower,44,center,pivot,scale,angle);
   if(running&&remaining&&angle==0) {
-    /* This intentionally bold stream remains legible on the actual watch.
-     * Only the two grain positions alternate on the existing second tick;
-     * conserved chamber fill still comes exclusively from remaining time. */
-    glass_rect(ctx,-2,36,4,12,center,pivot,scale,angle);
-    const int phase=now&1u;
-    glass_rect(ctx,-3,phase?54:50,6,4,center,pivot,scale,angle);
-    glass_rect(ctx,-3,phase?64:60,6,4,center,pivot,scale,angle);
+    // Short, staggered grains fall toward the actual pile, never through it.
+    // The existing one-second countdown redraw also advances this pattern.
+    // A paused, rotated or completed glass has no particle-driven redraw.
+    unsigned first=0;
+    while(first<TIMER_SAND_ROWS&&!fill.lower[first])++first;
+    const int surface=44+(int)first;
+    glass_rect(ctx,-1,35,2,9,center,pivot,scale,angle);
+    const int offset=(int)(now%3u)*3;
+    for(int y=46+offset;y+3<surface;y+=10)
+      glass_rect(ctx,-1,y,3,3,center,pivot,scale,angle);
   }
   GPoint points[sizeof(hourglass_outline)/sizeof(hourglass_outline[0])];
   for(unsigned i=0;i<sizeof(points)/sizeof(points[0]);++i)
@@ -285,12 +332,11 @@ static void hourglass(GContext *ctx, uint32_t remaining, uint32_t total,
         center,pivot,scale,angle);
   GPath path={.num_points=sizeof(points)/sizeof(points[0]),.points=points};
   graphics_context_set_stroke_color(ctx,outline);
-  graphics_context_set_stroke_width(ctx,scale<75?2:3);
+  graphics_context_set_stroke_width(ctx,2);
   gpath_draw_outline_open(ctx,&path);
-  graphics_draw_line(ctx,glass_point(-29,0,center,pivot,scale,angle),
-      glass_point(29,0,center,pivot,scale,angle));
-  graphics_draw_line(ctx,glass_point(-29,79,center,pivot,scale,angle),
-      glass_point(29,79,center,pivot,scale,angle));
+  graphics_context_set_fill_color(ctx,outline);
+  glass_rail(ctx,0,center,pivot,scale,angle);
+  glass_rail(ctx,76,center,pivot,scale,angle);
   graphics_context_set_stroke_width(ctx,1);
 }
 
@@ -302,6 +348,15 @@ int timer_ui_issue_height(const TimerUiView *view) {
       timer_native_type_measure(app_text(view->appearance_issue?"Retry phone app":"Keep app open"),size,TIMER_TYPE_FOOTER,APP_CENTER_FOCUSED?160:(UI_WIDTH-16)).h+8;
   return height<54?54:height;
 }
+static void detail_progress(GContext *ctx,int top,uint32_t remaining,
+    uint32_t duration,bool paused,uint8_t accent) {
+  const int width=UI_WIDTH-44;
+  const int x=(UI_WIDTH-width)/2;
+  const unsigned filled=timer_ui_elapsed_pixels(remaining,duration,(uint8_t)width);
+  rect(ctx,GRect(x,top,width,4),ui_line());
+  if(filled)rect(ctx,GRect(x,top,filled,4),paused?AMBER:accent_color(accent));
+}
+
 static void main_screen(GContext *ctx,const TimerUiView *view) {
   const ActivityTimerModel *timer=&view->collection->slots[view->selected];
   const bool paused=timer->state==ACTIVITY_TIMER_PAUSED,finished=timer->state==ACTIVITY_TIMER_FINISHED,ready=activity_timer_ready(timer);
@@ -314,6 +369,7 @@ static void main_screen(GContext *ctx,const TimerUiView *view) {
   {
   clock_text(left,clock,sizeof(clock));
   timer_native_type_countdown(ctx,clock,content_band(78,52),ui_fg());
+  if(!ready&&!view->issue)detail_progress(ctx,130,left,timer->configured_seconds,paused,view->accent);
   int support_top=218,support_height=0;
   if(!view->issue) {
     if(ready)snprintf(support,sizeof(support),"%s",app_text("Select to start"));
@@ -328,7 +384,7 @@ static void main_screen(GContext *ctx,const TimerUiView *view) {
   if(glass>14)hourglass(ctx,left,ready?timer->repeat_seconds:timer->configured_seconds,
       UI_CENTER+4,136+glass/2,glass,view->hourglass_transition?view->hourglass_angle:
       timer_hourglass_pose(ready?TIMER_GLASS_READY:paused?TIMER_GLASS_PAUSED:TIMER_GLASS_RUNNING),
-      paused?AMBER:BLUE,ui_fg(),timer->state==ACTIVITY_TIMER_RUNNING,view->now);
+      paused?AMBER:accent_color(view->accent),ui_fg(),timer->state==ACTIVITY_TIMER_RUNNING,view->now);
   if(!view->issue)timer_native_type_draw(ctx,support,size,TIMER_TYPE_FOOTER,
       content_band(support_top,support_height),ui_fg(),GTextAlignmentCenter,GTextOverflowModeWordWrap);
   return;
@@ -347,6 +403,7 @@ static void main_screen(GContext *ctx,const TimerUiView *view) {
     clock_text(left,clock,sizeof(clock));
     timer_native_type_countdown(ctx,clock,GRect(8,38,(UI_WIDTH-16),56),ui_fg());
   }
+  if(!ready&&!view->issue)detail_progress(ctx,long_time?126:96,left,timer->configured_seconds,paused,view->accent);
   int bottom=APP_SCREEN_H-timer_ui_issue_height(view);
   if(!view->issue) {
     if(ready)snprintf(support,sizeof(support),"%s",app_text("Select to start"));
@@ -362,7 +419,7 @@ static void main_screen(GContext *ctx,const TimerUiView *view) {
   const int glass_y=bottom-4-glass_size/2;
   const int pose=timer_hourglass_pose(ready?TIMER_GLASS_READY:paused?TIMER_GLASS_PAUSED:TIMER_GLASS_RUNNING);
   hourglass(ctx,left,ready?timer->repeat_seconds:timer->configured_seconds,UI_CENTER,glass_y,glass_size,
-      view->hourglass_transition?view->hourglass_angle:pose,paused?AMBER:BLUE,ui_fg(),timer->state==ACTIVITY_TIMER_RUNNING,view->now);
+      view->hourglass_transition?view->hourglass_angle:pose,paused?AMBER:accent_color(view->accent),ui_fg(),timer->state==ACTIVITY_TIMER_RUNNING,view->now);
 }
 
 /* One layout is used for both MenuLayer measurement and paint. No selected
@@ -422,27 +479,59 @@ static RowLayout row_layout(const TimerUiView *view,unsigned slot) {
 int16_t timer_ui_row_height(const TimerUiView *view,unsigned slot) {
   return (int16_t)row_layout(view,slot).height;
 }
+#ifdef PBL_ROUND
+static GRect round_row_band(const Layer *cell,int top,int height) {
+  const GPoint at=layer_convert_point_to_screen(cell,GPoint(8,top));
+  GRect band=xoce_ui_circle_band(APP_SCREEN_FRAME,GRect(at.x,at.y,UI_WIDTH-36,height),6);
+  band.origin.x-=at.x-8;band.origin.y=top;
+  return band;
+}
+
+static void draw_compact_row(GContext *ctx,const Layer *cell,const TimerUiView *view,
+                            const ActivityTimerModel *timer,GColor ink,unsigned size) {
+  const bool ready=activity_timer_ready(timer);
+  char clock[20];clock_text(ready?timer->repeat_seconds:activity_timer_remaining(timer,view->now),clock,sizeof(clock));
+  const GSize text=timer_native_type_measure(clock,size,TIMER_TYPE_MENU_TITLE,2048);
+  const int top=(layer_get_bounds(cell).size.h-text.h)/2;
+  GRect band=round_row_band(cell,top,text.h);
+  const int mark=timer_ui_compact_marker_left(band.size.w,text.w);
+  if(mark>=0) {
+    const XoceUiIcon icon=timer->state==ACTIVITY_TIMER_RUNNING?XOCE_ICON_PLAY:
+        timer->state==ACTIVITY_TIMER_PAUSED?XOCE_ICON_PAUSE:ready?XOCE_ICON_TIMER:XOCE_ICON_CHECK;
+    xoce_ui_draw_icon(ctx,icon,GPoint(band.origin.x+mark+TIMER_COMPACT_GLYPH/2,
+        top+text.h/2),TIMER_COMPACT_GLYPH,ink);
+    band.origin.x+=mark+TIMER_COMPACT_GLYPH+TIMER_COMPACT_GAP;
+    band.size.w=text.w;
+  }
+  timer_native_type_draw(ctx,clock,size,TIMER_TYPE_MENU_TITLE,band,ink,GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+}
+#endif
+
 void timer_ui_draw_row(GContext *ctx,const Layer *cell,const TimerUiView *view,unsigned slot) {
-  const RowLayout row=row_layout(view,slot);
   const int width=UI_WIDTH-23;
   const unsigned size=size_index(view);
   const bool selected=(APP_CENTER_FOCUSED||view->menu)&&menu_cell_layer_is_highlighted(cell);
-  const GColor background=selected?(view->dark?GColorWhite:GColorBlack):(view->dark?GColorBlack:GColorWhite);
-  const GColor ink=selected?(view->dark?GColorBlack:GColorWhite):(view->dark?GColorWhite:GColorBlack);
+  const bool tinted=selected&&view->accent&&!view->issue;
+  const GColor background=tinted?accent_color(view->accent):selected?(view->dark?GColorWhite:GColorBlack):(view->dark?GColorBlack:GColorWhite);
+  const GColor ink=tinted?selection_ink(background):selected?(view->dark?GColorBlack:GColorWhite):(view->dark?GColorWhite:GColorBlack);
   rect(ctx,layer_get_bounds(cell),background);
 #ifdef PBL_ROUND
-  const GRect cell_bounds=layer_get_bounds(cell);
-  int y=selected?4:(cell_bounds.size.h-row.clock_size.h)/2;
+  if(!selected) {
+    draw_compact_row(ctx,cell,view,&view->collection->slots[slot],ink,size);
+    return;
+  }
+#endif
+  const RowLayout row=row_layout(view,slot);
+#ifdef PBL_ROUND
+  int y=4;
   const char *lines[]={row.clock,row.state,row.saved};
-  for(unsigned i=0;i<(selected?3u:1u);++i) {
+  const int heights[]={row.clock_size.h,row.state_size.h,row.saved_size.h};
+  for(unsigned i=0;i<3u;++i) {
     if(!lines[i][0])continue;
     const TimerNativeTypeRole role=i?TIMER_TYPE_MENU_SUBTITLE:TIMER_TYPE_MENU_TITLE;
-    const int h=timer_native_type_measure(lines[i],size,role,UI_WIDTH-36).h;
-    GPoint at=layer_convert_point_to_screen(cell,GPoint(8,y));
-    GRect band=xoce_ui_circle_band(APP_SCREEN_FRAME,GRect(at.x,at.y,UI_WIDTH-36,h),6);
-    band.origin.x-=at.x-8;band.origin.y=y;
-    timer_native_type_draw(ctx,lines[i],size,role,band,ink,GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
-    y+=h;
+    timer_native_type_draw(ctx,lines[i],size,role,round_row_band(cell,y,heights[i]),ink,
+        GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+    y+=heights[i];
   }
   return;
 #endif
@@ -488,7 +577,7 @@ static void list_screen(GContext *ctx,const TimerUiView *view) {
   const unsigned count=timer_collection_count(view->collection),menu=view->menu;
   const bool full=!timer_collection_can_create(view->collection),replacing=!full&&count==TIMER_COLLECTION_CAPACITY;
   const unsigned first_menu=full&&count?1:0;
-  bar(ctx,view,menu>first_menu?XOCE_ICON_UP:XOCE_ICON_NONE,menu?XOCE_ICON_NEXT:full?XOCE_ICON_NONE:XOCE_ICON_PLUS,menu<count?XOCE_ICON_DOWN:XOCE_ICON_NONE,ui_fg());
+  bar(ctx,view,menu>first_menu?XOCE_ICON_UP:XOCE_ICON_NONE,menu?XOCE_ICON_NEXT:full?XOCE_ICON_NONE:XOCE_ICON_PLUS,!count?XOCE_ICON_MORE:menu<count?XOCE_ICON_DOWN:XOCE_ICON_NONE,ui_fg());
   char heading[32];
   if(menu)snprintf(heading,sizeof(heading),"%u/%u",menu,count);
   else snprintf(heading,sizeof(heading),replacing?"Replace":"New");
@@ -497,7 +586,9 @@ static void list_screen(GContext *ctx,const TimerUiView *view) {
   if(!count) {
     if(!APP_CENTER_FOCUSED)hourglass(ctx,1,1,UI_CENTER,110,78,180,BLUE,ui_fg(),false,view->now);
     timer_native_type_draw(ctx,app_text("Start a timer"),size_index(view),TIMER_TYPE_MENU_TITLE,
-        content_band(APP_SCREEN_H-63,APP_CENTER_FOCUSED?36:50),ui_fg(),GTextAlignmentCenter,GTextOverflowModeWordWrap);
+        content_band(APP_SCREEN_H-76,APP_CENTER_FOCUSED?34:43),ui_fg(),GTextAlignmentCenter,GTextOverflowModeWordWrap);
+    if(!view->issue)timer_native_type_draw(ctx,app_text("Appearance"),size_index(view),TIMER_TYPE_FOOTER,
+        content_band(APP_SCREEN_H-38,27),ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
     return;
   }
   /* Production rows, clipping, selection and scrolling belong to MenuLayer.
@@ -629,6 +720,7 @@ static const char *action_label(const TimerUiView *view,unsigned row,char text[6
   const ActivityTimerModel *timer=&view->collection->slots[view->selected];
   if(!row)return app_text(activity_timer_ready(timer)?"Edit duration":"Edit remaining");
   if(row==2)return app_text("Delete timer");
+  if(row==3)return app_text("Appearance");
   char duration[24];duration_text(timer->repeat_seconds,duration,sizeof(duration),false);
   snprintf(text,64,app_text("Reset %s"),duration);return text;
 }
@@ -733,7 +825,7 @@ int16_t timer_ui_context_height(const TimerUiView *view) {return (int16_t)action
 void timer_ui_draw_context(GContext *ctx,const TimerUiView *view) {action_context(ctx,view);}
 static void action_screen(GContext *ctx,const TimerUiView *view) {
   const bool confirm=view->screen==SCREEN_CONFIRM;
-  const unsigned row=confirm?view->confirm_choice:view->option,maximum=confirm?1:2;
+  const unsigned row=confirm?view->confirm_choice:view->option,maximum=confirm?1:3;
   bar(ctx,view,row||view->context_above?XOCE_ICON_UP:XOCE_ICON_NONE,XOCE_ICON_CHECK,
       row<maximum?XOCE_ICON_DOWN:XOCE_ICON_NONE,ui_fg());
   const unsigned count=timer_collection_count(view->collection);
@@ -745,9 +837,31 @@ static void action_screen(GContext *ctx,const TimerUiView *view) {
 #endif
 }
 
+static void appearance_screen(GContext *ctx,const TimerUiView *view) {
+  const unsigned size=size_index(view);
+  const uint8_t choice=view->accent_choice;
+  const GColor swatch=accent_color(choice);
+  bar(ctx,view,XOCE_ICON_UP,XOCE_ICON_CHECK,XOCE_ICON_DOWN,ui_fg());
+  header(ctx,view,"Appearance",ui_fg());
+  if(view->issue) {
+    timer_native_type_draw(ctx,accent_name(choice),size,TIMER_TYPE_MENU_TITLE,
+        content_band(APP_CENTER_FOCUSED?88:52,38),ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+    return;
+  }
+  timer_native_type_draw(ctx,app_text("Accent Color"),size,TIMER_TYPE_FOOTER,
+      content_band(APP_CENTER_FOCUSED?76:49,32),ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+  graphics_context_set_fill_color(ctx,swatch);
+  graphics_fill_circle(ctx,GPoint(UI_CENTER,APP_CENTER_FOCUSED?126:109),22);
+  timer_native_type_draw(ctx,accent_name(choice),size,TIMER_TYPE_MENU_TITLE,
+      content_band(APP_CENTER_FOCUSED?154:137,38),ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+  timer_native_type_draw(ctx,app_text(view->accent_save_failed?"Not saved":"Select: save"),
+      size,TIMER_TYPE_FOOTER,content_band(APP_CENTER_FOCUSED?198:185,35),
+      view->accent_save_failed?AMBER:ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+}
+
 void timer_ui_draw(GContext *ctx,const TimerUiView *view) {
   s_dark=view&&view->dark;rect(ctx,GRect(0,0,APP_SCREEN_W,APP_SCREEN_H),ui_bg());if(!view||!view->collection)return;
-  switch(view->screen){case SCREEN_LIST:list_screen(ctx,view);break;case SCREEN_EDITOR:editor_screen(ctx,view);break;case SCREEN_ALARM:alarm_screen(ctx,view);break;case SCREEN_OPTIONS:case SCREEN_CONFIRM:action_screen(ctx,view);break;default:main_screen(ctx,view);break;}
+  switch(view->screen){case SCREEN_LIST:list_screen(ctx,view);break;case SCREEN_EDITOR:editor_screen(ctx,view);break;case SCREEN_ALARM:alarm_screen(ctx,view);break;case SCREEN_OPTIONS:case SCREEN_CONFIRM:action_screen(ctx,view);break;case SCREEN_APPEARANCE:appearance_screen(ctx,view);break;default:main_screen(ctx,view);break;}
   if(view->issue&&view->issue[0]&&view->screen!=SCREEN_OPTIONS&&view->screen!=SCREEN_CONFIRM) {
     const int top=view->screen==SCREEN_EDITOR?APP_HEADER_HEIGHT:(APP_CENTER_FOCUSED?224:APP_SCREEN_H)-timer_ui_issue_height(view);
     issue_panel(ctx,view,top,0);

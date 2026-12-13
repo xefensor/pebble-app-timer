@@ -88,6 +88,14 @@ with tempfile.TemporaryDirectory(prefix="timer-appearance-test-") as scratch:
         str(root / "tests/test_timer_appearance.c"), "-o", str(binary)
     ], check=True)
     subprocess.run([str(binary)], check=True)
+with tempfile.TemporaryDirectory(prefix="timer-accent-") as scratch:
+    binary = Path(scratch) / "timer-accent"
+    subprocess.run([os.environ.get("CC", "cc"), "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(root / "tests/fake-sdk"), str(root / "src/c/timer_accent.c"),
+        str(root / "tests/test_timer_accent.c"), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)
+subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p",
+    "test_timer_persistence_keys.py"], check=True, cwd=root)
 with tempfile.TemporaryDirectory(prefix="timer-ui-preferences-test-") as scratch:
     binary = Path(scratch) / "timer-ui-preferences"
     subprocess.run([
@@ -111,3 +119,4 @@ with tempfile.TemporaryDirectory(prefix="timer-ui-state-test-") as scratch:
 subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_native_type.py"], check=True, cwd=root)
 subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_compact_rows.py"], check=True, cwd=root)
 subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_list_chrome.py"], check=True, cwd=root)
+subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_tick_work.py"], check=True, cwd=root)

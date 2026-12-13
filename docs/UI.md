@@ -30,7 +30,11 @@ previous glyph toward Up/Down for 107 ms, then shows the new glyph while a 6 px
 extension on that edge settles over 214 ms. Logical edits remain immediate;
 repeating input and Select settle this visual feedback before consuming current
 state. Options and confirmation now use native MenuLayer motion; the bounded
-hourglass illustration remains Timer's own animation.
+hourglass illustration remains Timer's own animation. Sand moves from chamber
+to chamber with conserved area. The lower chamber builds a centered mound,
+and the upright glass shows small falling grains only while running, stopping
+at the mound. Angled and paused states retain the rigid silhouette. The grains
+use the existing countdown redraw; they do not schedule their own timer.
 
 Native state, verified banks, deadlines and Wakeups are authoritative. Preserve eight slots, saved repeat duration, acknowledgement and migration compatibility. A transport ACK is not a saved-state receipt. Paused sharing expires after five minutes without renewing its observation. Zero does not establish completion. Keep one AppMessage queue. Appearance keys are separate from timer/Glance keys; appearance never changes a timer. Back, critical warnings, safe Keep-first Delete and immediate owner operations remain available.
 

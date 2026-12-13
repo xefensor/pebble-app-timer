@@ -4,12 +4,29 @@
 #include <stdio.h>
 
 int main(void) {
+  assert(timer_ui_elapsed_pixels(600,600,122)==0);
+  assert(timer_ui_elapsed_pixels(480,600,122)==24);
+  assert(timer_ui_elapsed_pixels(300,600,176)==88);
+  assert(timer_ui_elapsed_pixels(0,600,176)==176);
+  assert(timer_ui_elapsed_pixels(0,ACTIVITY_TIMER_MAX_SECONDS,255)==255);
+  assert(timer_ui_elapsed_pixels(601,600,122)==0);
+  assert(timer_ui_elapsed_pixels(0,0,122)==0);
+  assert(timer_ui_elapsed_pixels(0,UINT32_MAX,122)==122);
+  assert(timer_ui_elapsed_pixels(60000,120000,122)==61);
+  assert(timer_ui_elapsed_pixels(65535,UINT32_MAX,176)==175);
+  assert(timer_ui_elapsed_pixels(0,86520,176)==176);
+  assert(timer_ui_compact_marker_left(75,54)==-1);
+  assert(timer_ui_compact_marker_left(76,54)==0);
+  assert(timer_ui_compact_marker_left(120,54)==22);
+  assert(timer_ui_compact_marker_left(100,0)==-1);
   Screen path[4];
-  assert(timer_ui_window_path(SCREEN_LIST,SCREEN_LIST,path)==1&&path[0]==SCREEN_LIST);
-  assert(timer_ui_window_path(SCREEN_EDITOR,SCREEN_LIST,path)==2&&path[1]==SCREEN_EDITOR);
-  assert(timer_ui_window_path(SCREEN_EDITOR,SCREEN_OPTIONS,path)==4&&path[1]==SCREEN_DETAIL&&path[2]==SCREEN_OPTIONS&&path[3]==SCREEN_EDITOR);
-  assert(timer_ui_window_path(SCREEN_CONFIRM,SCREEN_DETAIL,path)==4&&path[3]==SCREEN_CONFIRM);
-  assert(timer_ui_window_path(SCREEN_ALARM,SCREEN_OPTIONS,path)==2&&path[1]==SCREEN_ALARM);
+  assert(timer_ui_window_path(SCREEN_LIST,SCREEN_LIST,SCREEN_LIST,path)==1&&path[0]==SCREEN_LIST);
+  assert(timer_ui_window_path(SCREEN_EDITOR,SCREEN_LIST,SCREEN_LIST,path)==2&&path[1]==SCREEN_EDITOR);
+  assert(timer_ui_window_path(SCREEN_EDITOR,SCREEN_OPTIONS,SCREEN_LIST,path)==4&&path[1]==SCREEN_DETAIL&&path[2]==SCREEN_OPTIONS&&path[3]==SCREEN_EDITOR);
+  assert(timer_ui_window_path(SCREEN_CONFIRM,SCREEN_DETAIL,SCREEN_LIST,path)==4&&path[3]==SCREEN_CONFIRM);
+  assert(timer_ui_window_path(SCREEN_ALARM,SCREEN_OPTIONS,SCREEN_LIST,path)==2&&path[1]==SCREEN_ALARM);
+  assert(timer_ui_window_path(SCREEN_APPEARANCE,SCREEN_EDITOR,SCREEN_LIST,path)==2&&path[1]==SCREEN_APPEARANCE);
+  assert(timer_ui_window_path(SCREEN_APPEARANCE,SCREEN_EDITOR,SCREEN_OPTIONS,path)==4&&path[2]==SCREEN_OPTIONS&&path[3]==SCREEN_APPEARANCE);
   TimerCollection collection;
   timer_collection_init(&collection, 42, 1000);
   for (unsigned i = 0; i < TIMER_COLLECTION_CAPACITY; ++i)

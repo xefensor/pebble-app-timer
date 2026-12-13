@@ -1,4 +1,3 @@
-- New XOCE launcher icon.
-- Fixed delayed delivery checks interfering with edits and Save.
-- Clarified the separate Watch display and Alarm sound save controls.
-- More stable status messages and clearer appearance fallback choices.
+The timer avoids unnecessary drawing while idle and keeps the countdown and hourglass responsive while running. Activity sharing and phone settings send fewer duplicate updates.
+
+Light and Dark are available as manual choices. Automatic system appearance is not included in this release.

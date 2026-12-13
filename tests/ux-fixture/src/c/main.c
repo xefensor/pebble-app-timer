@@ -131,6 +131,18 @@ int main(void) {
       timer->deadline=now+30;timer->valid_until=timer->deadline+60;
       collection.visible_mask|=1u<<i;
     }
+    if(UX_FIXTURE_MODE==13&&i<4) {
+      // Fixed native fixture time (2026-12-11 13:15 UTC). The harness sets
+      // the isolated emulator to it; an ordinary watch must never use this.
+      const uint32_t anchor=UINT32_C(1796994900);
+      const uint32_t left[]={540,300,120,300};
+      timer->configured_seconds=600;timer->run=1;timer->state=i==3?2:1;
+      timer->deadline=i==3?0:anchor+left[i];
+      timer->remaining_seconds=i==3?left[i]:0;
+      timer->observed_at=anchor;
+      timer->valid_until=i==3?anchor+300:timer->deadline+60;
+      collection.visible_mask|=1u<<i;
+    }
     /* Stable production data for native sizing comparisons. Paused values do
      * not change between launches; no font, size or UI is injected. */
     if (UX_FIXTURE_MODE==10 || (UX_FIXTURE_MODE==11&&!i) || UX_FIXTURE_MODE==12) {

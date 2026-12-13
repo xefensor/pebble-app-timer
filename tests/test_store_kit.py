@@ -102,10 +102,13 @@ class FinalGallery(unittest.TestCase):
     def test_final_gallery_audit_rejects_native_or_nonicon_resource_changes(self):
         from gallery_reuse import identity
         baseline=json.loads((ROOT/'store/gallery-reuse-baseline.json').read_text())
-        version=json.loads((ROOT/'package.json').read_text())['version']
-        stem=json.loads((ROOT/'store/listing.json').read_text()).get('artifact_stem',json.loads((ROOT/'store/listing.json').read_text())['name'].replace(' ','-'))
-        path=ROOT/'build/candidate'/(stem+'-'+version+'.pbw')
-        if not path.exists():self.skipTest('Native build is checked separately')
+        # Gallery reuse belongs to the release it verified, not whatever
+        # disposable build happens to have the same review version label.
+        proof=json.loads((ROOT/'store/final-gallery-reuse.json').read_text())
+        listing=json.loads((ROOT/'store/listing.json').read_text())
+        stem=listing.get('artifact_stem',listing['name'].replace(' ','-'))
+        path=ROOT/'releases'/f"{stem}-{proof['version']}.pbw"
+        self.assertEqual(kit.sha(path.read_bytes()),proof['pbwSha256'])
         with zipfile.ZipFile(path) as archive:
             native=archive.read('emery/pebble-app.bin');resources=archive.read('emery/app_resources.pbpack')
         original=identity(native,resources,baseline['candidateMenuId'])

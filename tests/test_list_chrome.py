@@ -24,13 +24,13 @@ typedef struct {int x,y,w,h;} Rect;
 #define GRect(x,y,w,h) ((Rect){x,y,w,h})
 enum {UI_WIDTH=166,UI_CENTER=83,XOCE_UI_HEADER_HEIGHT=32,TIMER_COLLECTION_CAPACITY=8,
  GColorBlack=0,GColorWhite=255,GColorDarkGray=85,BLUE=170,AMBER=171,
- XOCE_ICON_UP,XOCE_ICON_NONE,XOCE_ICON_NEXT,XOCE_ICON_PLUS,XOCE_ICON_DOWN,
+ XOCE_ICON_UP,XOCE_ICON_NONE,XOCE_ICON_NEXT,XOCE_ICON_PLUS,XOCE_ICON_DOWN,XOCE_ICON_MORE,
  TIMER_TYPE_MENU_TITLE,TIMER_TYPE_MENU_SUBTITLE,TIMER_TYPE_FOOTER,
- GTextAlignmentLeft,GTextAlignmentRight,GTextAlignmentCenter,GTextOverflowModeWordWrap,
+ GTextAlignmentLeft,GTextAlignmentRight,GTextAlignmentCenter,GTextOverflowModeWordWrap,GTextOverflowModeTrailingEllipsis,
  ACTIVITY_TIMER_PAUSED=2};
 typedef struct {unsigned state;} Model;
 typedef struct {Model slots[8];unsigned count;bool create;} Collection;
-typedef struct {Collection *collection;unsigned menu,now;bool dark;const char *issue;} TimerUiView;
+typedef struct {Collection *collection;unsigned menu,now;uint8_t accent;bool dark;const char *issue;} TimerUiView;
 typedef struct {
  char clock[20],saved[64],support[128];const char *state;bool joined,clock_inline;
  GSize clock_size,state_size,saved_size;int first_height,pad,gap,height;uint32_t left,total;
@@ -41,6 +41,8 @@ static char heading[32];
 static GColor ui_fg(void){return s_dark?255:0;}
 static GColor ui_bg(void){return s_dark?0:255;}
 static GColor ui_muted(void){return ui_fg();}
+static GColor accent_color(uint8_t id){return 180+id;}
+static GColor selection_ink(GColor bg){(void)bg;return GColorBlack;}
 static unsigned size_index(const TimerUiView *v){(void)v;return 0;}
 static unsigned timer_collection_count(const Collection *c){return c->count;}
 static bool timer_collection_can_create(const Collection *c){return c->create;}
@@ -78,6 +80,11 @@ int main(void){
     assert(rectangles==1); // Only the row background, with no progress track/fill.
     assert(painted.w==166&&painted.h==60);
     assert(color==(menu?ui_fg():ui_bg())); // A remembered native row cannot claim header focus.
+    v.accent=5;timer_ui_draw_row(NULL,NULL,&v,0);
+    assert(color==(menu?185:ui_bg()));
+    v.issue="Alarm not set";timer_ui_draw_row(NULL,NULL,&v,0);
+    assert(color==(menu?ui_fg():ui_bg()));
+    v.accent=0;v.issue=NULL;
    }
   }
  }

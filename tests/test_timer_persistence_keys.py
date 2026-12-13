@@ -28,6 +28,12 @@ class TimerPersistenceKeys(unittest.TestCase):
             definitions("src/c/timer_glance.c")["GLANCE_CHECKPOINT_KEY"]}
         namespaces["Appearance"] = {
             definitions("src/c/timer_appearance.c")["APPEARANCE_KEY"]}
+        namespaces["UI preferences"] = {
+            definitions("src/c/timer_ui_preferences.c")["UI_PREFERENCES_KEY"]}
+        namespaces["Alarm preferences"] = {
+            definitions("src/c/timer_alarm_preferences.c")["ALARM_PREFERENCES_KEY"]}
+        namespaces["Accent"] = {
+            definitions("src/c/timer_accent.c")["TIMER_ACCENT_KEY"]}
         entries = list(namespaces.items())
         for i, (left, keys) in enumerate(entries):
             for right, other in entries[i + 1:]:

@@ -79,13 +79,56 @@ static inline unsigned timer_sand_capacity(void) {
   return capacity;
 }
 
+/* A centered mound widens six canonical pixels per row. The cumulative
+ * levels are measured against the chamber silhouette, not its bounding box.
+ * Grow the next level from bottom to top so every grain remains supported;
+ * this makes every row monotonic and preserves exact chamber-area progress. */
+static const uint16_t timer_sand_pile_area[] = {
+  1,8,21,40,65,96,133,176,
+  225,274,323,372,421,470,517,564,
+  611,656,701,744,785,826,865,900,
+  933,966,995,1018,1039,1056,1067,1073
+};
+
+static inline unsigned timer_sand_pile_width(unsigned depth,int level) {
+  const int height=level-(int)depth;
+  if(height<0)return 0;
+  const unsigned width=1+6u*(unsigned)height;
+  const unsigned max=timer_sand_width[depth];
+  return width<max?width:max;
+}
+
+static inline unsigned timer_sand_pile_level(unsigned amount) {
+  unsigned low=0,high=sizeof(timer_sand_pile_area)/sizeof(timer_sand_pile_area[0])-1;
+  while(low<high) {
+    const unsigned mid=(low+high)/2;
+    if(timer_sand_pile_area[mid]<amount)low=mid+1;
+    else high=mid;
+  }
+  return low;
+}
+
+static inline void timer_sand_pile(unsigned amount,uint8_t rows[TIMER_SAND_ROWS]) {
+  if(!amount)return;
+  const unsigned level=timer_sand_pile_level(amount);
+  unsigned extra=amount-(level?timer_sand_pile_area[level-1]:0);
+  for(unsigned depth=0;depth<TIMER_SAND_ROWS;++depth) {
+    const unsigned wider=timer_sand_pile_width(depth,(int)level);
+    const unsigned narrower=timer_sand_pile_width(depth,(int)level-1);
+    const unsigned growth=wider-narrower;
+    const unsigned added=extra<growth?extra:growth;
+    rows[TIMER_SAND_ROWS-1-depth]=narrower+added;
+    extra-=added;
+  }
+}
+
 static inline void timer_sand_fill(uint32_t remaining, uint32_t total,
                                    TimerSandFill *fill) {
   memset(fill, 0, sizeof(*fill));
   const unsigned capacity = timer_sand_capacity();
   if (remaining > total) remaining = total;
   unsigned upper = total ? (unsigned)(((uint64_t)remaining * capacity + total / 2) / total) : 0;
-  unsigned lower = capacity - upper;
+  const unsigned lower = capacity - upper;
   fill->upper_pixels = upper;
   fill->lower_pixels = lower;
   for (unsigned n = TIMER_SAND_ROWS; n > 0; --n) {
@@ -93,8 +136,6 @@ static inline void timer_sand_fill(uint32_t remaining, uint32_t total,
     const unsigned width = timer_sand_width[row];
     fill->upper[row] = upper < width ? upper : width;
     upper -= fill->upper[row];
-    const unsigned lower_width = timer_sand_width[TIMER_SAND_ROWS - 1 - row];
-    fill->lower[row] = lower < lower_width ? lower : lower_width;
-    lower -= fill->lower[row];
   }
+  timer_sand_pile(lower,fill->lower);
 }
