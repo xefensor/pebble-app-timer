@@ -24,7 +24,11 @@ bool timer_collection_valid(const TimerCollection *collection);
 bool timer_collection_decode(TimerCollection *collection, const void *bytes,
                               size_t length, uint8_t alarms);
 unsigned timer_collection_count(const TimerCollection *collection);
-/* Fill the bounded stable display order once for multi-row callers. */
+typedef enum { TIMER_SORT_DEFAULT, TIMER_SORT_DURATION } TimerSortOrder;
+unsigned timer_collection_ordered_slots(const TimerCollection *collection, TimerSortOrder order,
+                                        unsigned ordered[TIMER_COLLECTION_CAPACITY]);
+int timer_collection_ordered_slot(const TimerCollection *collection, TimerSortOrder order, unsigned row);
+/* Default display order for callers that do not use the watch setting. */
 unsigned timer_collection_visible_slots(const TimerCollection *collection,
                                         unsigned ordered[TIMER_COLLECTION_CAPACITY]);
 int timer_collection_visible_slot(const TimerCollection *collection, unsigned row);

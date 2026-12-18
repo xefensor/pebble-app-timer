@@ -1,203 +1,74 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.5",
   "nativePixelsModified": false,
-  "scope": "Original native PNGs reused for the new patch after strict renderer/resource equality with the reviewed package was verified. Synthetic example data; no fresh capture or physical-device claim.",
-  "candidateSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
+  "scope": "Unmodified native screen captures from the exact 1.0.5 PBW in isolated Time 2 and Round 2 emulators; synthetic timers, no physical watch or phone validation.",
+  "representedReleaseVersion": "1.0.5",
+  "representedPbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
   "renderer": {
     "emery": {
-      "nativeRendererSha256": "ea50f342f606c009b790152ccdfe3110e598ae23e65eec8b49c6f0e9acddd82f",
-      "resourceRendererSha256": "42f9180a4dbc22c617346fb11a8609765ac8092709de5032e5d5a971af277e68"
+      "nativeRendererSha256": "b663f3b9edc6c9d514f25df59a4f4174d6ef0db21d4fc60e1205606c28639cb3",
+      "resourceRendererSha256": "a43a95383dfe20a6d93c9dd74a9a7cddd273342dc5ee89a6f3b82115f103cdbc"
     },
     "gabbro": {
-      "nativeRendererSha256": "04383206768e13e951c770e0a46a165eee739617a6f7b332d6dd957a38dc46b2",
-      "resourceRendererSha256": "42f9180a4dbc22c617346fb11a8609765ac8092709de5032e5d5a971af277e68"
+      "nativeRendererSha256": "8c4d3cf18b3cc097c67ca662d8839b3d2840f9846c0e4d6f7a458711b09899cb",
+      "resourceRendererSha256": "a43a95383dfe20a6d93c9dd74a9a7cddd273342dc5ee89a6f3b82115f103cdbc"
     }
   },
   "screenshots": {
-    "emery-store-20261114-overview.png": {
+    "emery-store-1.0.5-running.png": {
       "platform": "emery",
-      "sha256": "de4ce6f0c54dc5502fec458c127b74a260106be49185850f28ef5e06af8800b4",
-      "source": "Store-Update-2026-11-14/verification/native/timer/emery/overview.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/emery/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
+      "sha256": "c2cfe692ad40d9ceb6cec36e2f301ae64da8e510a4020156b72e96016335a431",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "06-tap-still-opens-detail",
+      "capturedOn": "2026-12-18"
     },
-    "emery-store-20261114-editor.png": {
+    "emery-store-1.0.5-sorted-list.png": {
       "platform": "emery",
-      "sha256": "9e79827ab6f32041c53d27afd0152677f25bf1ad8ef27a6a3014c8be0fb94f0e",
-      "source": "Store-Update-2026-11-14/verification/native/timer/emery/editor.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/emery/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
+      "sha256": "558ae563fc58e8c1f62d611566db2dc1f364b59d94928fc3e559237f25d24627",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "01-sorted-list",
+      "capturedOn": "2026-12-18"
     },
-    "emery-store-20261114-running.png": {
+    "emery-store-1.0.5-paused-list.png": {
       "platform": "emery",
-      "sha256": "fb7b3ad39958d81f653311f70c6410582d512b7dbe02054a4d90222ee0753974",
-      "source": "Store-Update-2026-11-14/verification/native/timer/emery/running.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/emery/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
+      "sha256": "9097d0778f51271075fe628fa036c8514d2d6333840e28a2a8bf3fa02854ee90",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "04-paused",
+      "capturedOn": "2026-12-18"
     },
-    "emery-store-20261114-paused.png": {
-      "platform": "emery",
-      "sha256": "51b9e91a69aa31f1c7b2adf27e892a35486a1fe9fd6ab5f5b418979ac07fe3fb",
-      "source": "Store-Update-2026-11-14/verification/native/timer/emery/paused.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/emery/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
-    },
-    "emery-store-20261114-pending-alarm.png": {
-      "platform": "emery",
-      "sha256": "fc1e06455bf8def1f2bb1eb5f17498149fa58c7eb92f599d1de785039995314c",
-      "source": "Store-Update-2026-11-14/verification/native/timer/emery/pending-alarm.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/emery/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
-    },
-    "gabbro-store-20261114-overview.png": {
+    "gabbro-store-1.0.5-running.png": {
       "platform": "gabbro",
-      "sha256": "3df38ffcb4fd6502317178464cd3da8aaf73a639c2a259b4e23337526c0ae8d4",
-      "source": "Store-Update-2026-11-14/verification/native/timer/gabbro/overview.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/gabbro/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
+      "sha256": "6301c511bdeda08c2d0ebbd90f88ce04779cd5abafb852a898c14abbe8e455b4",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "06-tap-still-opens-detail",
+      "capturedOn": "2026-12-18"
     },
-    "gabbro-store-20261114-editor.png": {
+    "gabbro-store-1.0.5-sorted-list.png": {
       "platform": "gabbro",
-      "sha256": "4f0f70e0090e06ccc916f414eb156ba0fa44000a400e36d8fff15b8b37093025",
-      "source": "Store-Update-2026-11-14/verification/native/timer/gabbro/editor.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/gabbro/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
+      "sha256": "226c1efdb73048f536a7e8db2d708117ba8c97a2766ecaecfb74777db4603bd4",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "01-sorted-list",
+      "capturedOn": "2026-12-18"
     },
-    "gabbro-store-20261114-running.png": {
+    "gabbro-store-1.0.5-paused-list.png": {
       "platform": "gabbro",
-      "sha256": "e73747b42b27806df50564d9ac1ee6f7720a161977303693944857c216587e1b",
-      "source": "Store-Update-2026-11-14/verification/native/timer/gabbro/running.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/gabbro/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
-    },
-    "gabbro-store-20261114-paused.png": {
-      "platform": "gabbro",
-      "sha256": "7c8c11115dd68a25ac94a993787a6a5b8534a337f0f9948bfec84729a0cd3828",
-      "source": "Store-Update-2026-11-14/verification/native/timer/gabbro/paused.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/gabbro/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
-    },
-    "gabbro-store-20261114-pending-alarm.png": {
-      "platform": "gabbro",
-      "sha256": "1311d7af0f0d1caed660af2eed170d76c204d972136960ede277a1de511eb4c5",
-      "source": "Store-Update-2026-11-14/verification/native/timer/gabbro/pending-alarm.png",
-      "sourceReport": "Store-Update-2026-11-14/verification/native/timer/gabbro/report.json",
-      "rendererProof": "Original capture pixels unchanged; native renderer/resources match the new patch. See docs/qa/store-version-1.0.2/package-equivalence.json",
-      "captureVersion": "1.0.0",
-      "representedReleaseVersion": "1.0.3"
-    },
-    "emery-store-demo-20261114-running.png": {
-      "platform": "emery",
-      "sha256": "03691897e64d30199745968f184c7dbe9ddcff4983b398ff157bdb3881ce6ba4",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "emery-store-demo-20261114-saved-durations.png": {
-      "platform": "emery",
-      "sha256": "312cd1f500a2a5785bc2981eb525d7120ecbbeff01ea79027e4779eb478c2db0",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "emery-store-demo-20261114-editor.png": {
-      "platform": "emery",
-      "sha256": "14cc75d9317500caf7ba8fe1405c3847f97a9a590a96adf602a9100b15007fbc",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "emery-store-demo-20261114-paused.png": {
-      "platform": "emery",
-      "sha256": "a04f9c79d07057e8b88231cb7edfadfb4b4ac4f5f16a22e09ccd07974fb3be22",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "emery-store-demo-20261114-twelve-minute-time-up.png": {
-      "platform": "emery",
-      "sha256": "516265b3e4b4e192ab258291db00da040e11d36cc2871b72f0e197c7e123e7b5",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-running.png": {
-      "platform": "gabbro",
-      "sha256": "23ae75577a33199acdc439577ce260241f336e8f02f088faca438cc21949d4f3",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-saved-durations.png": {
-      "platform": "gabbro",
-      "sha256": "64c4697f9713fbc5604297448bfb697046aa0ddb348073c6ebea702dfdce307f",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-editor.png": {
-      "platform": "gabbro",
-      "sha256": "f9ef5447c1824eeb78b078d029a18020b6ff9e57927f216ee1c1bf7cbf6cfd83",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-paused.png": {
-      "platform": "gabbro",
-      "sha256": "8f1640c19b84ad6ffb313e35d588c90046c146226d63eceb4a8f763c273369ad",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-twelve-minute-time-up.png": {
-      "platform": "gabbro",
-      "sha256": "4688d2c0e02af34aa2b2cc97ad115d545a422708763f0402f48e26933e623710",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
-    },
-    "gabbro-store-demo-20261114-saved-durations-bottom.png": {
-      "platform": "gabbro",
-      "sha256": "df3c62165f11b2ea64494dea67bd981fb696b768278bd8fc5d31ff81c4cf7f0b",
-      "captureVersion": "1.0.2",
-      "representedReleaseVersion": "1.0.3",
-      "sourcePbwSha256": "9c3f9d297182eb5d74965e08d667f1e2cd736c7e4bd1afdcef8ea4fa4f75eeea",
-      "reuseProof": "final-gallery-reuse.json"
+      "sha256": "e5e0994fd9643cc3e6902898a8dab3cb7875a10aa1b55f45527e2ca3f6a93b75",
+      "captureVersion": "1.0.5",
+      "representedReleaseVersion": "1.0.5",
+      "sourcePbwSha256": "30888356d68c25370aa1a35a2f43653b0e4ce301bce3b3a3da7e5435586d8b99",
+      "capture": "04-paused",
+      "capturedOn": "2026-12-18"
     }
   },
-  "originalCaptureVersion": "1.0.0",
-  "sourceCaptureCandidateSha256": "61577edc770449f71d5a7b32db1aa6f1b889aab4b6dd07c7996613ddd3ba563f",
-  "reuseProof": "docs/qa/store-version-1.0.2/package-equivalence.json",
-  "representedReleaseVersion": "1.0.3",
-  "representedPbwSha256": "33bc8ee06bbcc084a70d133a6f126bc4bcb0b90f3e46f5823dc78ea5b38171f6",
-  "finalReuseProof": "final-gallery-reuse.json",
-  "freshCaptureClaimed": false
+  "freshCaptureClaimed": true
 }

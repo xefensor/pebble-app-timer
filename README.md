@@ -17,6 +17,8 @@ The GitHub Follow Pebble preview is a separate sideload build.
 
 Install one PBW through the Pebble phone app. It includes the watchapp and its phone-side components; no separate library installation is needed. Earlier releases remain available in [release history](https://github.com/xefensor/pebble-app-timer/releases).
 
+The 1.0.5 release adds optional shortest-first sorting for saved timers and lets you hold Select to start, pause or resume directly in the list. Running timers stay above saved timers.
+
 ## Compatibility
 
 The published release targets **Pebble Time 2 / Emery** and **Round 2 / Gabbro**, built with **Pebble SDK 4.44**. Duo is excluded.

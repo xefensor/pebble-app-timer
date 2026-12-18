@@ -2,8 +2,42 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
+
+static void sorting_preserves_identity(void) {
+  TimerCollection timers;
+  timer_collection_init(&timers, 42, 1000);
+  const uint32_t durations[] = {600, 30, 120, 120, 300, 240, 60};
+  for (unsigned i = 0; i < sizeof(durations)/sizeof(*durations); ++i) {
+    assert(timer_collection_create(&timers, durations[i], 1000) == (int)i);
+    assert(timer_collection_reset(&timers, i, 1000));
+  }
+  // 300s finishes before a 240s timer started sufficiently later.
+  assert(timer_collection_restart(&timers, 4, 1000));
+  assert(timer_collection_restart(&timers, 5, 1100));
+  assert(timer_collection_restart(&timers, 6, 1100));
+  assert(timer_collection_pause(&timers, 6, 1110));
+  const unsigned expected[] = {4, 5, 6, 1, 2, 3, 0};
+  const unsigned default_order[] = {4, 5, 6, 0, 1, 2, 3};
+  const TimerCollection before = timers;
+  for (unsigned i = 0; i < sizeof(expected)/sizeof(*expected); ++i) {
+    assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DURATION, i) == (int)expected[i]);
+    assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DEFAULT, i) == (int)default_order[i]);
+    assert(timer_ui_ordered_menu_for_slot(&timers, TIMER_SORT_DURATION, expected[i]) == i + 1);
+  }
+  assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DURATION, 7) == -1);
+  assert(!memcmp(&timers, &before, sizeof(timers)));
+  assert(timer_collection_edit(&timers, 3, 15, 1110));
+  assert(timer_ui_ordered_menu_for_slot(&timers, TIMER_SORT_DURATION, 3) == 4);
+  assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DURATION, 3) == 3);
+  assert(timer_collection_restart(&timers, 3, 1110));
+  assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DURATION, 0) == 3);
+  assert(timer_collection_delete(&timers, 3, 1110));
+  assert(timer_collection_ordered_slot(&timers, TIMER_SORT_DURATION, 0) == 4);
+}
 
 int main(void) {
+  sorting_preserves_identity();
   assert(timer_ui_elapsed_pixels(600,600,122)==0);
   assert(timer_ui_elapsed_pixels(480,600,122)==24);
   assert(timer_ui_elapsed_pixels(300,600,176)==88);
@@ -27,6 +61,7 @@ int main(void) {
   assert(timer_ui_window_path(SCREEN_ALARM,SCREEN_OPTIONS,SCREEN_LIST,path)==2&&path[1]==SCREEN_ALARM);
   assert(timer_ui_window_path(SCREEN_APPEARANCE,SCREEN_EDITOR,SCREEN_LIST,path)==2&&path[1]==SCREEN_APPEARANCE);
   assert(timer_ui_window_path(SCREEN_APPEARANCE,SCREEN_EDITOR,SCREEN_OPTIONS,path)==4&&path[2]==SCREEN_OPTIONS&&path[3]==SCREEN_APPEARANCE);
+  assert(timer_ui_window_path(SCREEN_SORT,SCREEN_EDITOR,SCREEN_LIST,path)==4&&path[2]==SCREEN_OPTIONS&&path[3]==SCREEN_SORT);
   TimerCollection collection;
   timer_collection_init(&collection, 42, 1000);
   for (unsigned i = 0; i < TIMER_COLLECTION_CAPACITY; ++i)

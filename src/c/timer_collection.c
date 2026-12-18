@@ -129,7 +129,7 @@ bool timer_collection_visible(const TimerCollection *collection, unsigned slot) 
       (collection->visible_mask & (1u << slot)) != 0;
 }
 
-unsigned timer_collection_visible_slots(const TimerCollection *collection,
+unsigned timer_collection_ordered_slots(const TimerCollection *collection, TimerSortOrder order,
                                         unsigned ordered[TIMER_COLLECTION_CAPACITY]) {
   unsigned count = 0;
   for (unsigned i = 0; i < TIMER_COLLECTION_CAPACITY; ++i) {
@@ -143,7 +143,9 @@ unsigned timer_collection_visible_slots(const TimerCollection *collection,
       const unsigned other_rank = other->state == ACTIVITY_TIMER_RUNNING ? 0 :
           other->state == ACTIVITY_TIMER_PAUSED ? 1 : activity_timer_ready(other) ? 3 : 2;
       if (other_rank < rank || (other_rank == rank &&
-          (rank != 0 || other->deadline <= timer->deadline))) break;
+          (rank == 0 ? other->deadline <= timer->deadline :
+           rank == 3 && order == TIMER_SORT_DURATION ? other->repeat_seconds <= timer->repeat_seconds :
+           true))) break;
       ordered[at] = ordered[at - 1];
       --at;
     }
@@ -153,10 +155,19 @@ unsigned timer_collection_visible_slots(const TimerCollection *collection,
   return count;
 }
 
-int timer_collection_visible_slot(const TimerCollection *collection, unsigned row) {
+unsigned timer_collection_visible_slots(const TimerCollection *collection,
+                                        unsigned ordered[TIMER_COLLECTION_CAPACITY]) {
+  return timer_collection_ordered_slots(collection, TIMER_SORT_DEFAULT, ordered);
+}
+
+int timer_collection_ordered_slot(const TimerCollection *collection, TimerSortOrder order, unsigned row) {
   unsigned ordered[TIMER_COLLECTION_CAPACITY];
-  const unsigned count = timer_collection_visible_slots(collection, ordered);
+  const unsigned count = timer_collection_ordered_slots(collection, order, ordered);
   return row < count ? (int)ordered[row] : -1;
+}
+
+int timer_collection_visible_slot(const TimerCollection *collection, unsigned row) {
+  return timer_collection_ordered_slot(collection, TIMER_SORT_DEFAULT, row);
 }
 
 static int create_slot(const TimerCollection *collection) {

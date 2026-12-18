@@ -720,7 +720,8 @@ static const char *action_label(const TimerUiView *view,unsigned row,char text[6
   const ActivityTimerModel *timer=&view->collection->slots[view->selected];
   if(!row)return app_text(activity_timer_ready(timer)?"Edit duration":"Edit remaining");
   if(row==2)return app_text("Delete timer");
-  if(row==3)return app_text("Appearance");
+  if(row==TIMER_OPTION_APPEARANCE)return app_text("Appearance");
+  if(row==TIMER_OPTION_SORT)return app_text("Sort timers");
   char duration[24];duration_text(timer->repeat_seconds,duration,sizeof(duration),false);
   snprintf(text,64,app_text("Reset %s"),duration);return text;
 }
@@ -825,12 +826,12 @@ int16_t timer_ui_context_height(const TimerUiView *view) {return (int16_t)action
 void timer_ui_draw_context(GContext *ctx,const TimerUiView *view) {action_context(ctx,view);}
 static void action_screen(GContext *ctx,const TimerUiView *view) {
   const bool confirm=view->screen==SCREEN_CONFIRM;
-  const unsigned row=confirm?view->confirm_choice:view->option,maximum=confirm?1:3;
+  const unsigned row=confirm?view->confirm_choice:view->option,maximum=confirm?1:TIMER_OPTION_COUNT-1;
   bar(ctx,view,row||view->context_above?XOCE_ICON_UP:XOCE_ICON_NONE,XOCE_ICON_CHECK,
       row<maximum?XOCE_ICON_DOWN:XOCE_ICON_NONE,ui_fg());
   const unsigned count=timer_collection_count(view->collection);
   char heading[32];snprintf(heading,sizeof(heading),count>1?"%u/%u":confirm?"Delete":"Options",
-      timer_ui_menu_for_slot(view->collection,view->selected),count);
+      timer_ui_ordered_menu_for_slot(view->collection,view->sort_order,view->selected),count);
   header(ctx,view,heading,ui_fg());
 #ifdef PBL_ROUND
   if(view->issue&&view->issue[0])issue_panel(ctx,view,224-timer_ui_issue_height(view),0);
@@ -859,9 +860,23 @@ static void appearance_screen(GContext *ctx,const TimerUiView *view) {
       view->accent_save_failed?AMBER:ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
 }
 
+static void sort_screen(GContext *ctx,const TimerUiView *view) {
+  const bool duration=view->sort_choice==TIMER_SORT_DURATION;
+  const unsigned size=size_index(view);
+  bar(ctx,view,duration?XOCE_ICON_UP:XOCE_ICON_NONE,XOCE_ICON_CHECK,
+      duration?XOCE_ICON_NONE:XOCE_ICON_DOWN,ui_fg());
+  header(ctx,view,"Sort timers",ui_fg());
+  timer_native_type_draw(ctx,app_text(duration?"Shortest first":"Default order"),size,TIMER_TYPE_MENU_TITLE,
+      content_band(APP_CENTER_FOCUSED?87:58,55),ui_fg(),GTextAlignmentCenter,GTextOverflowModeWordWrap);
+  if(view->issue&&!view->sort_save_failed)return;
+  timer_native_type_draw(ctx,app_text(view->sort_save_failed?"Not saved":"Select: save"),
+      size,TIMER_TYPE_FOOTER,content_band(APP_CENTER_FOCUSED?145:126,36),
+      view->sort_save_failed?AMBER:ui_fg(),GTextAlignmentCenter,GTextOverflowModeTrailingEllipsis);
+}
+
 void timer_ui_draw(GContext *ctx,const TimerUiView *view) {
   s_dark=view&&view->dark;rect(ctx,GRect(0,0,APP_SCREEN_W,APP_SCREEN_H),ui_bg());if(!view||!view->collection)return;
-  switch(view->screen){case SCREEN_LIST:list_screen(ctx,view);break;case SCREEN_EDITOR:editor_screen(ctx,view);break;case SCREEN_ALARM:alarm_screen(ctx,view);break;case SCREEN_OPTIONS:case SCREEN_CONFIRM:action_screen(ctx,view);break;case SCREEN_APPEARANCE:appearance_screen(ctx,view);break;default:main_screen(ctx,view);break;}
+  switch(view->screen){case SCREEN_LIST:list_screen(ctx,view);break;case SCREEN_EDITOR:editor_screen(ctx,view);break;case SCREEN_ALARM:alarm_screen(ctx,view);break;case SCREEN_OPTIONS:case SCREEN_CONFIRM:action_screen(ctx,view);break;case SCREEN_APPEARANCE:appearance_screen(ctx,view);break;case SCREEN_SORT:sort_screen(ctx,view);break;default:main_screen(ctx,view);break;}
   if(view->issue&&view->issue[0]&&view->screen!=SCREEN_OPTIONS&&view->screen!=SCREEN_CONFIRM) {
     const int top=view->screen==SCREEN_EDITOR?APP_HEADER_HEIGHT:(APP_CENTER_FOCUSED?224:APP_SCREEN_H)-timer_ui_issue_height(view);
     issue_panel(ctx,view,top,0);

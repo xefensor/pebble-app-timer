@@ -16,6 +16,7 @@
 #include "timer_alarm_preferences.h"
 #include "timer_appearance.h"
 #include "timer_accent.h"
+#include "timer_sort.h"
 #include "timer_ui_preferences.h"
 #include "timer_wakeup.h"
 
@@ -108,7 +109,8 @@ static Screen s_screen = SCREEN_LIST;
 static Screen s_edit_return_screen = SCREEN_LIST;
 static Screen s_appearance_return_screen = SCREEN_LIST;
 static uint8_t s_accent,s_accent_choice;
-static bool s_accent_save_failed;
+static bool s_accent_save_failed,s_sort_save_failed;
+static TimerSortOrder s_sort_order,s_sort_choice;
 static unsigned s_menu, s_selected;
 static int s_edit_slot = -1;
 static uint32_t s_edit[3] = {0, 10, 0};
@@ -399,12 +401,12 @@ static void prv_schedule_alarm(void) {
 static bool prv_apply(const TimerCollection *next, uint8_t alarms) {
   if (!prv_save(next, alarms)) { prv_refresh(); return false; }
   const int focused=s_screen==SCREEN_LIST&&s_menu?
-      timer_collection_visible_slot(&s_collection,s_menu-1):-1;
+      timer_collection_ordered_slot(&s_collection,s_sort_order,s_menu-1):-1;
   for (unsigned i = 0; i < TIMER_COLLECTION_CAPACITY; ++i)
     if (s_accepted[i] != next->slots[i].revision) s_dirty |= (uint8_t)(1u << i);
   s_collection = *next;
   s_alarm_mask = alarms;
-  if (focused>=0)s_menu=timer_ui_menu_for_slot(&s_collection,(unsigned)focused);
+  if (focused>=0)s_menu=timer_ui_ordered_menu_for_slot(&s_collection,s_sort_order,(unsigned)focused);
   s_retries = 0;
   s_share_error = false;
   prv_schedule_alarm();
@@ -725,6 +727,7 @@ static TimerUiView prv_view(void) {
       .option=s_option,.confirm_choice=s_confirm_choice,.edit=s_edit,
       .editing_new=s_edit_slot<0,.dark=s_dark,.now=prv_now(),
       .accent=s_accent,.accent_choice=s_accent_choice,.accent_save_failed=s_accent_save_failed,
+      .sort_order=s_sort_order,.sort_choice=s_sort_choice,.sort_save_failed=s_sort_save_failed,
       .text_size=s_text_size,
       .editing_ready=s_edit_slot>=0&&
           activity_timer_ready(&s_collection.slots[s_edit_slot]),
@@ -821,7 +824,7 @@ static void prv_list_disappear(Window *window) {
 static void prv_sync_list(void) {
   if(!s_list||s_screen!=SCREEN_LIST)return;
   unsigned slots[TIMER_COLLECTION_CAPACITY];
-  const unsigned count=timer_collection_visible_slots(&s_collection,slots);
+  const unsigned count=timer_collection_ordered_slots(&s_collection,s_sort_order,slots);
   const TimerUiView view=prv_view();
   const bool critical=view.issue&&view.issue[0];
   const bool replacing=count==TIMER_COLLECTION_CAPACITY&&
@@ -893,7 +896,7 @@ static void prv_sync_list(void) {
 static MenuLayer *prv_action_menu(Screen screen) {return screen==SCREEN_OPTIONS?s_options_menu:s_confirm_menu;}
 static TimerUiView prv_action_view(void *context) {TimerUiView view=prv_view();view.screen=(Screen)(uintptr_t)context;return view;}
 static uint16_t prv_action_rows(MenuLayer *menu,uint16_t section,void *context) {
-  (void)menu;(void)section;return (Screen)(uintptr_t)context==SCREEN_OPTIONS?4:2;
+  (void)menu;(void)section;return (Screen)(uintptr_t)context==SCREEN_OPTIONS?TIMER_OPTION_COUNT:2;
 }
 static int16_t prv_action_height(MenuLayer *menu,MenuIndex *index,void *context) {
   (void)menu;const TimerUiView view=prv_action_view(context);return timer_ui_action_row_height(&view,index->row);
@@ -967,7 +970,7 @@ static bool prv_round_context_step(unsigned i,bool up,unsigned row) {
 }
 #endif
 static void prv_sync_aux_menus(void) {
-  static int16_t geometry[2][5];static bool palettes[2];
+  static int16_t geometry[2][TIMER_OPTION_COUNT+1];static bool palettes[2];
 #ifdef PBL_ROUND
   static bool reading[2];
 #endif
@@ -984,7 +987,7 @@ static void prv_sync_aux_menus(void) {
     const int16_t header=timer_ui_context_height(&view);
 #endif
     if(geometry[i][0]!=header){geometry[i][0]=header;changed=true;}
-    const unsigned count=i?2:4;
+    const unsigned count=i?2:TIMER_OPTION_COUNT;
     for(unsigned row=0;row<count;++row) {
       const int16_t height=timer_ui_action_row_height(&view,row);
       if(geometry[i][row+1]!=height){geometry[i][row+1]=height;changed=true;}
@@ -1032,7 +1035,7 @@ static void prv_action_step(bool up) {
     TimerUiView view=prv_view();const int bottom=timer_ui_context_height(&view)+timer_ui_action_row_height(&view,0)+offset.y;
     if(bottom>APP_SCREEN_H-40){menu_layer_set_selected_index(menu,(MenuIndex){0,0},MenuRowAlignBottom,true);return;}
   }
-  const unsigned maximum=s_screen==SCREEN_OPTIONS?3:1;
+  const unsigned maximum=s_screen==SCREEN_OPTIONS?TIMER_OPTION_COUNT-1:1;
   if((up&&!*row)||(!up&&*row==maximum))return;
   if(APP_CENTER_FOCUSED) {
     *row=up?*row-1:*row+1;
@@ -1377,6 +1380,25 @@ static void prv_open_appearance(Screen return_screen) {
   s_screen=SCREEN_APPEARANCE;
 }
 
+static void prv_toggle_timer(unsigned slot, uint32_t now) {
+  if (!timer_collection_visible(&s_collection,slot)) return;
+  TimerCollection next=s_collection;
+  const uint32_t state=next.slots[slot].state;
+  const bool changed=state==ACTIVITY_TIMER_RUNNING?
+      timer_collection_pause(&next,slot,now):state==ACTIVITY_TIMER_PAUSED?
+      timer_collection_resume(&next,slot,now):timer_collection_restart(&next,slot,now);
+  if (changed)prv_apply(&next,s_alarm_mask & (uint8_t)~(1u<<slot));
+}
+
+static void prv_list_hold(ClickRecognizerRef recognizer, void *context) {
+  (void)recognizer;(void)context;
+  if (s_exit_pending||!s_focused||s_screen!=SCREEN_LIST||!s_menu) return;
+  const uint32_t now=prv_now();
+  if (prv_finish_at(now)) return;
+  const int slot=timer_collection_ordered_slot(&s_collection,s_sort_order,s_menu-1);
+  if (slot>=0)prv_toggle_timer((unsigned)slot,now);
+}
+
 static void prv_press(ButtonId button) {
   if (s_exit_pending) return;
   if (prv_finish() && s_screen==SCREEN_ALARM) return;
@@ -1401,7 +1423,7 @@ static void prv_press(ButtonId button) {
     if (button==BUTTON_ID_SELECT) {
       if (!s_menu) { if (timer_collection_can_create(&s_collection))prv_begin_edit(-1); else vibes_short_pulse(); }
       else {
-        const int slot=timer_collection_visible_slot(&s_collection,s_menu-1);
+        const int slot=timer_collection_ordered_slot(&s_collection,s_sort_order,s_menu-1);
         if (slot>=0) { s_selected=(unsigned)slot;s_screen=SCREEN_DETAIL; }
       }
     }
@@ -1449,7 +1471,26 @@ static void prv_press(ButtonId button) {
             (next.revision==s_collection.revision||
              prv_apply(&next,s_alarm_mask & (uint8_t)~(1u<<s_selected)))) s_screen=SCREEN_DETAIL;
       } else if(s_option==2){s_confirm_choice=0;s_screen=SCREEN_CONFIRM;}
-      else prv_open_appearance(SCREEN_OPTIONS);
+      else if(s_option==TIMER_OPTION_APPEARANCE)prv_open_appearance(SCREEN_OPTIONS);
+      else {
+        s_sort_choice=s_sort_order;
+        s_sort_save_failed=false;
+        s_screen=SCREEN_SORT;
+      }
+    }
+  } else if(s_screen==SCREEN_SORT) {
+    if(button==BUTTON_ID_BACK)s_screen=SCREEN_OPTIONS;
+    else if(button==BUTTON_ID_UP||button==BUTTON_ID_DOWN) {
+      s_sort_choice=button==BUTTON_ID_UP?TIMER_SORT_DEFAULT:TIMER_SORT_DURATION;
+      s_sort_save_failed=false;
+    } else if(button==BUTTON_ID_SELECT) {
+      if(timer_sort_save(s_sort_choice)) {
+        s_sort_order=s_sort_choice;
+        s_screen=SCREEN_OPTIONS;
+      } else {
+        s_sort_save_failed=true;
+        vibes_short_pulse();
+      }
     }
   } else if(s_screen==SCREEN_APPEARANCE) {
     if(button==BUTTON_ID_BACK)s_screen=s_appearance_return_screen;
@@ -1481,20 +1522,15 @@ static void prv_press(ButtonId button) {
       }
     }
   } else {
-    TimerCollection next=s_collection;
     if (button==BUTTON_ID_UP)prv_begin_edit((int)s_selected);
     else if (button==BUTTON_ID_BACK) {
       s_screen=SCREEN_LIST;
-      s_menu=timer_ui_menu_for_slot(&s_collection,s_selected);
+      s_menu=timer_ui_ordered_menu_for_slot(&s_collection,s_sort_order,s_selected);
     }
     else if (button==BUTTON_ID_DOWN) {
       s_option=0;s_screen=SCREEN_OPTIONS;
     } else if (button==BUTTON_ID_SELECT) {
-      bool changed=next.slots[s_selected].state==ACTIVITY_TIMER_RUNNING?
-          timer_collection_pause(&next,s_selected,prv_now()):next.slots[s_selected].state==ACTIVITY_TIMER_PAUSED?
-          timer_collection_resume(&next,s_selected,prv_now()):
-          timer_collection_restart(&next,s_selected,prv_now());
-      if (changed)prv_apply(&next,s_alarm_mask & (uint8_t)~(1u<<s_selected));
+      prv_toggle_timer(s_selected,prv_now());
     }
   }
   prv_refresh();
@@ -1550,6 +1586,11 @@ static void prv_click_config(void *context) {
   window_raw_click_subscribe(BUTTON_ID_UP,prv_up_press,prv_up_release,NULL);
   window_raw_click_subscribe(BUTTON_ID_SELECT,prv_select_press,prv_select_release,NULL);
   window_raw_click_subscribe(BUTTON_ID_DOWN,prv_down_press,prv_down_release,NULL);
+}
+
+static void prv_list_click_config(void *context) {
+  prv_click_config(context);
+  window_long_click_subscribe(BUTTON_ID_SELECT,600,prv_list_hold,NULL);
 }
 
 /* Idle lists cannot display a moving countdown. Skip scroll geometry and
@@ -1627,6 +1668,7 @@ static void prv_init(void) {
   s_appearance_error=!timer_ui_preferences_load(&s_ui_preferences);
   s_dark=timer_ui_preferences_dark(&s_ui_preferences);
   s_accent=timer_accent_load();
+  s_sort_order=timer_sort_load();
   timer_glance_update(&s_collection, prv_now());
   if (persist_exists(WAKEUP_KEY))s_wakeup=persist_read_int(WAKEUP_KEY);
   uint32_t previous_ticket=0;persist_read_data(PUBLICATION_KEY,&previous_ticket,sizeof(previous_ticket));
@@ -1637,7 +1679,7 @@ static void prv_init(void) {
   for(unsigned screen=SCREEN_LIST;screen<SCREEN_COUNT;++screen) {
     Window *window=s_windows[screen]=window_create();
     window_set_background_color(window,screen==SCREEN_ALARM||s_dark?GColorBlack:GColorWhite);
-    window_set_click_config_provider(window,prv_click_config);
+    window_set_click_config_provider(window,screen==SCREEN_LIST?prv_list_click_config:prv_click_config);
     Layer *root=window_get_root_layer(window);
     Layer *canvas=s_canvases[screen]=layer_create_with_data(APP_SCREEN_FRAME,sizeof(Screen));
     *(Screen *)layer_get_data(canvas)=(Screen)screen;

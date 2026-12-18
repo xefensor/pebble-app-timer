@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "Timer",
   "author": "Xef",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "uuid": "50e9ef12-a5ab-4369-a3b5-3447bfba5151",
   "type": "watchapp",
   "category": "Tools & Utilities",
@@ -26,33 +26,32 @@
   ],
   "screenshots": {
     "emery": [
-      "emery-store-demo-20261114-running.png",
-      "emery-store-demo-20261114-saved-durations.png",
-      "emery-store-demo-20261114-editor.png",
-      "emery-store-demo-20261114-paused.png",
-      "emery-store-demo-20261114-twelve-minute-time-up.png"
+      "emery-store-1.0.5-running.png",
+      "emery-store-1.0.5-sorted-list.png",
+      "emery-store-1.0.5-paused-list.png"
     ],
     "gabbro": [
-      "gabbro-store-demo-20261114-running.png",
-      "gabbro-store-demo-20261114-saved-durations.png",
-      "gabbro-store-demo-20261114-editor.png",
-      "gabbro-store-demo-20261114-paused.png",
-      "gabbro-store-demo-20261114-twelve-minute-time-up.png"
+      "gabbro-store-1.0.5-running.png",
+      "gabbro-store-1.0.5-sorted-list.png",
+      "gabbro-store-1.0.5-paused-list.png"
     ]
   },
-  "remaining_publication_gates": [],
+  "remaining_publication_gates": [
+    "Publish the reviewed GitHub release from the exact release commit.",
+    "Upload the audited PBW to the existing Pebble Store listing and verify the live bytes."
+  ],
   "review_acceptance": {
-    "date": "2026-11-13",
+    "date": "2026-12-18",
     "reviewer": "Xef",
-    "decision": "Reviewed implementation accepted for stable public release preparation; no further physical-device review prerequisite.",
-    "test_coverage": "Physical watch/phone results are not claimed; see the current release review for actual evidence."
+    "decision": "Authorized publication of the Timer list controls.",
+    "test_coverage": "Time 2 and Round 2 emulator checks of duration sorting and the long-Select shortcut; no new physical watch or phone validation."
   },
   "banners": {
     "emery": "emery-family-banner.png",
     "gabbro": "gabbro-family-banner.png"
   },
   "icon_tintable": true,
-  "store_submission_scope": "This local tool never submits or publishes. The false flag grants no upload authority; publication.json records the completed, verified publication of these exact PBW bytes. Frozen release packages retain their original preparation metadata.",
+  "store_submission_scope": "This local tool never submits or publishes. The false flag grants no upload authority; the operator must verify the live Store PBW separately.",
   "publication_guidance_note": "Current guide specifies optional 720x320 banners and exact-size, unframed native screenshots. Watchface store icon uploads are separate from watchapp icon fields.",
   "website_url": "https://xefensor.github.io/xoce/projects/timer/"
 }

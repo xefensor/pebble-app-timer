@@ -1,3 +1,2 @@
-The timer avoids unnecessary drawing while idle and keeps the countdown and hourglass responsive while running. Activity sharing and phone settings send fewer duplicate updates.
-
-Light and Dark are available as manual choices. Automatic system appearance is not included in this release.
+- Keep running timers at the top, next to ring first. Choose More options → Sort timers → Shortest first to order saved timers by duration, or keep the default order.
+- Hold the middle button on a timer in the list to start, pause or resume it. A tap still opens details, and selection follows the timer if it moves.

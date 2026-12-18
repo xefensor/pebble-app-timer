@@ -34,6 +34,7 @@ class TimerPersistenceKeys(unittest.TestCase):
             definitions("src/c/timer_alarm_preferences.c")["ALARM_PREFERENCES_KEY"]}
         namespaces["Accent"] = {
             definitions("src/c/timer_accent.c")["TIMER_ACCENT_KEY"]}
+        namespaces["Sort"] = {definitions("src/c/timer_sort.c")["TIMER_SORT_KEY"]}
         entries = list(namespaces.items())
         for i, (left, keys) in enumerate(entries):
             for right, other in entries[i + 1:]:

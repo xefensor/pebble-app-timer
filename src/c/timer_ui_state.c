@@ -16,17 +16,22 @@ unsigned timer_ui_window_path(Screen screen,Screen edit_return,Screen appearance
   }
   if(screen==SCREEN_EDITOR&&edit_return==SCREEN_LIST){path[count++]=SCREEN_EDITOR;return count;}
   path[count++]=SCREEN_DETAIL;
+  if(screen==SCREEN_SORT){path[count++]=SCREEN_OPTIONS;path[count++]=screen;return count;}
   if(screen==SCREEN_OPTIONS||screen==SCREEN_CONFIRM||
       (screen==SCREEN_EDITOR&&edit_return==SCREEN_OPTIONS))path[count++]=SCREEN_OPTIONS;
   if(screen==SCREEN_EDITOR||screen==SCREEN_CONFIRM)path[count++]=screen;
   return count;
 }
 
-unsigned timer_ui_menu_for_slot(const TimerCollection *collection,unsigned slot) {
+unsigned timer_ui_ordered_menu_for_slot(const TimerCollection *collection,TimerSortOrder order,unsigned slot) {
   unsigned slots[TIMER_COLLECTION_CAPACITY];
-  const unsigned count=timer_collection_visible_slots(collection,slots);
+  const unsigned count=timer_collection_ordered_slots(collection,order,slots);
   for(unsigned row=0;row<count;++row)if(slots[row]==slot)return row+1;
   return count?1:0;
+}
+
+unsigned timer_ui_menu_for_slot(const TimerCollection *collection,unsigned slot) {
+  return timer_ui_ordered_menu_for_slot(collection,TIMER_SORT_DEFAULT,slot);
 }
 
 unsigned timer_ui_elapsed_pixels(uint32_t remaining, uint32_t duration, uint8_t width) {

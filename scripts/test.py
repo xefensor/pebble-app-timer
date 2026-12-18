@@ -94,6 +94,12 @@ with tempfile.TemporaryDirectory(prefix="timer-accent-") as scratch:
         "-I", str(root / "tests/fake-sdk"), str(root / "src/c/timer_accent.c"),
         str(root / "tests/test_timer_accent.c"), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
+with tempfile.TemporaryDirectory(prefix="timer-sort-") as scratch:
+    binary = Path(scratch) / "timer-sort"
+    subprocess.run([os.environ.get("CC", "cc"), "-std=c99", "-Wall", "-Wextra", "-Werror",
+        "-I", str(root / "tests/fake-sdk"), str(root / "src/c/timer_sort.c"),
+        str(root / "tests/test_timer_sort.c"), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)
 subprocess.run(["python3", "-m", "unittest", "discover", "-s", "tests", "-p",
     "test_timer_persistence_keys.py"], check=True, cwd=root)
 with tempfile.TemporaryDirectory(prefix="timer-ui-preferences-test-") as scratch:

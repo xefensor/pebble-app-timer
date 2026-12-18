@@ -6,7 +6,7 @@
 
 typedef enum {
   SCREEN_LIST, SCREEN_EDITOR, SCREEN_DETAIL, SCREEN_ALARM, SCREEN_OPTIONS,
-  SCREEN_CONFIRM, SCREEN_APPEARANCE, SCREEN_COUNT
+  SCREEN_CONFIRM, SCREEN_APPEARANCE, SCREEN_SORT, SCREEN_COUNT
 } Screen;
 
 typedef struct {
@@ -17,6 +17,8 @@ typedef struct {
   bool editing_new, editing_ready;
   bool dark, appearance_issue, accent_save_failed;
   uint8_t accent, accent_choice;
+  TimerSortOrder sort_order, sort_choice;
+  bool sort_save_failed;
   /* Emery Small/Medium/Large resolved once from preferred_content_size(). */
   unsigned text_size;
   bool context_above;
@@ -32,6 +34,8 @@ typedef struct {
   int8_t action_offset[3];
 } TimerUiView;
 
+enum { TIMER_OPTION_APPEARANCE = 3, TIMER_OPTION_SORT, TIMER_OPTION_COUNT };
+
 #define TIMER_OPTION_TOP 68
 #define TIMER_OPTION_HEIGHT 38
 #define TIMER_OPTION_STRIDE 44
@@ -43,6 +47,7 @@ static inline int timer_ui_option_top(const TimerUiView *view) {
 }
 
 /* Native viewport membership includes partially visible rows during motion. */
+unsigned timer_ui_ordered_menu_for_slot(const TimerCollection *collection, TimerSortOrder order, unsigned slot);
 unsigned timer_ui_menu_for_slot(const TimerCollection *collection, unsigned slot);
 /* Ordinary destinations own real windows; alarm attention replaces that path. */
 unsigned timer_ui_window_path(Screen screen,Screen edit_return,Screen appearance_return,Screen path[4]);

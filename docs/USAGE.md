@@ -31,12 +31,14 @@ phone-mediated snapshot, not direct access to another watchapp's memory.
 
 | Screen | Up | Select | Down | Back |
 | --- | --- | --- | --- | --- |
-| Timer list | Previous row | Open timer / New timer | Next row | Exit to watchface |
+| Timer list | Previous row | Open timer / New timer; hold on timer to start, pause or resume | Next row | Exit to watchface |
 | Set timer | Increase selected field | Next field / start or save | Decrease selected field | Previous field / originating screen |
 | Timer detail | Change remaining / saved duration | Pause / resume / repeat Ready | More options | Timer list |
 | More options | Previous option | Choose option | Next option | Timer detail |
 | Delete confirmation | Keep | Confirm selected choice | Delete | Cancel to Options |
 | Time’s up | Snooze one minute | Done | Done (compatibility) | Done / timer list |
+
+On the watch, open any timer, press Down for **More options**, and choose **Sort timers**. **Shortest first** sorts Ready timers by their saved duration. Running timers stay above paused and saved timers, with the next alarm first. Hold Select on a timer to start, pause or resume it without opening its detail screen. The same timer stays selected if its row moves. **Default order** restores the original list order.
 
 The editor sets hours, minutes and seconds, from five seconds to 24 hours.
 The native app owns every deadline and alarm. Leaving the app or losing phone

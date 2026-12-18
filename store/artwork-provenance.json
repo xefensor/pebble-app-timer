@@ -23,25 +23,25 @@
     "Clear text margins"
   ],
   "files": {
-    "emery-family-banner.svg": "7ac27d9c275ae0ababab526587b108568d4e42217586d613b70345855f755c17",
-    "emery-family-banner.png": "d26075d3a5cbe7edfbebd6428ab5e05b76bfe3bbbba3fbd8c926641cee435501",
-    "gabbro-family-banner.svg": "2d0b853928b7aea51fc3d2a14c91970230f68acf4920e19352bc846392adb489",
-    "gabbro-family-banner.png": "cce00f897d6fa89998f6cd2890c3b5649a5b971f3b4ccb0f661e8418611fe121"
+    "emery-family-banner.svg": "e084c6a783bf55a7bccb2ec1edb70472539e4961a86e4de54cba60283cb8ef3a",
+    "emery-family-banner.png": "a720625c076315c8cfc3b08df65512b963c10df377336665c0941b34b6f5ad43",
+    "gabbro-family-banner.svg": "c576f429a958b9e9621203ff0354a1a226bfaa1a7263b2ccebb2755a815b28ef",
+    "gabbro-family-banner.png": "14cd0071d4a34e29251e411c34bdd6e1488cb123a797df3053d3538c14e77bc3"
   },
   "banners": {
     "emery": {
       "file": "emery-family-banner.png",
       "platform": "emery",
-      "screenshot": "emery-store-demo-20261114-running.png",
-      "screenshotSha256": "03691897e64d30199745968f184c7dbe9ddcff4983b398ff157bdb3881ce6ba4",
+      "screenshot": "emery-store-1.0.5-running.png",
+      "screenshotSha256": "c2cfe692ad40d9ceb6cec36e2f301ae64da8e510a4020156b72e96016335a431",
       "composition": "Indigo timing arcs and an hourglass express repeated countdowns.",
       "illustration": "Original XOCE vector watch illustration; supplied native capture embedded unchanged at native pixel size."
     },
     "gabbro": {
       "file": "gabbro-family-banner.png",
       "platform": "gabbro",
-      "screenshot": "gabbro-store-demo-20261114-running.png",
-      "screenshotSha256": "23ae75577a33199acdc439577ce260241f336e8f02f088faca438cc21949d4f3",
+      "screenshot": "gabbro-store-1.0.5-running.png",
+      "screenshotSha256": "6301c511bdeda08c2d0ebbd90f88ce04779cd5abafb852a898c14abbe8e455b4",
       "composition": "Indigo timing arcs and an hourglass express repeated countdowns.",
       "illustration": "Original XOCE vector watch illustration; supplied native capture embedded unchanged at native pixel size."
     }
